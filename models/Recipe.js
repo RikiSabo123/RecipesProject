@@ -16,6 +16,11 @@ const recipesSchema = new mongoose.Schema({
     isFavorite:{
         type: Boolean,
         default: false
+    },
+    // The user who created the recipe. Only this user can update or delete it.
+    owner: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Users'
     }
 }, {
     timestamps: true

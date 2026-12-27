@@ -6,13 +6,14 @@ A RESTful API for managing recipes, built with **Node.js, Express 5 and MongoDB 
 
 - Full CRUD for recipes
 - Filter recipes by category
-- JWT authentication – reading is public, creating / updating / deleting requires a token
+- Register and log in with email and password (hashed with bcrypt); login returns a JWT
+- Reading is public; creating requires a token; only the owner can update or delete a recipe
 - Input validation and a central error handler (invalid IDs → `400`, missing recipe → `404`)
 - MVC structure: routes → controllers → models, with separate middleware
 
 ## Tech Stack
 
-Node.js · Express 5 · MongoDB · Mongoose · JSON Web Tokens · dotenv
+Node.js · Express 5 · MongoDB · Mongoose · JSON Web Tokens · bcrypt · dotenv
 
 ## Project Structure
 
@@ -31,6 +32,7 @@ middleware/             # JWT verification, error handling
 npm install
 cp .env.example .env    # then fill in your values
 npm start               # or: npm run dev (auto-reload)
+npm test                # no database needed
 ```
 
 | Variable | Description |
@@ -45,7 +47,8 @@ npm start               # or: npm run dev (auto-reload)
 
 | Method | Endpoint | Body | Returns |
 | --- | --- | --- | --- |
-| POST | `/users/login` | `{ "id", "firstName", "lastName" }` | `{ "accessToken" }` (valid for 1 hour) |
+| POST | `/users/register` | `{ "name", "email", "password" }` (password: 8+ characters) | The new user, without the password |
+| POST | `/users/login` | `{ "email", "password" }` | `{ "accessToken" }` (valid for 1 hour) |
 
 Send the token on protected requests as `Authorization: Bearer <token>`.
 
@@ -56,8 +59,8 @@ Send the token on protected requests as `Authorization: Bearer <token>`.
 | GET | `/recipes` | – | All recipes (optional `?category=...`) |
 | GET | `/recipes/:id` | – | One recipe |
 | POST | `/recipes` | ✔ | Create a recipe |
-| PUT | `/recipes/:id` | ✔ | Update a recipe |
-| DELETE | `/recipes/:id` | ✔ | Delete a recipe |
+| PUT | `/recipes/:id` | ✔ owner | Update a recipe |
+| DELETE | `/recipes/:id` | ✔ owner | Delete a recipe |
 
 Recipe shape:
 
@@ -70,3 +73,5 @@ Recipe shape:
   "isFavorite": false
 }
 ```
+
+> Recipes that were created before owners existed have no owner, so nobody can edit them through the API.

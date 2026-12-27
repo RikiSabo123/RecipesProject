@@ -1,23 +1,12 @@
 const mongoose = require('mongoose')
+
 const usersSchema = new mongoose.Schema({
-    name: {
-        type: mongoose.Schema.Types.String,
-        required: true
-    },
-    email: {
-        type: mongoose.Schema.Types.String
-    },
-    age:{
-        type: mongoose.Schema.Types.Number
-    },
-    city:{
-        type: mongoose.Schema.Types.String
-    },
-    isActive:{
-        type: Boolean,
-        default: false
-    }
+    name: { type: String, required: true },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    // Never returned by a query unless it is asked for by name.
+    passwordHash: { type: String, required: true, select: false }
 }, {
     timestamps: true
 })
+
 module.exports = mongoose.model('Users', usersSchema)
